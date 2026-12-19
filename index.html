@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="green">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ANIKET // AEGIS TERMINAL</title>
+<style>
+:root,[data-theme="green"]{--bg:#040804;--panel:#071007;--alt:#0a160a;--acc:#00ff66;--soft:rgba(0,255,102,.12);--dim:#1c6b3b;--txt:#c4f7d6;--mut:#5ea379;--warn:#ffb000;--err:#ff5f56;--glow:0 0 8px rgba(0,255,102,.35)}
+[data-theme="amber"]{--bg:#0a0702;--panel:#130d04;--alt:#1a1206;--acc:#ffb000;--soft:rgba(255,176,0,.12);--dim:#6e4e00;--txt:#ffe7ad;--mut:#b08935;--warn:#ff7b00;--err:#ff5f56;--glow:0 0 8px rgba(255,176,0,.35)}
+[data-theme="cyan"]{--bg:#03090c;--panel:#061318;--alt:#091b22;--acc:#00e5ff;--soft:rgba(0,229,255,.12);--dim:#0d606e;--txt:#c7f7ff;--mut:#529ead;--warn:#ffb000;--err:#ff5f56;--glow:0 0 8px rgba(0,229,255,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:15px/1.55 "Courier New",Consolas,Menlo,monospace;min-height:100vh;padding:16px 12px 36px;overflow-x:hidden}
+body.crt::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.18) 3px);z-index:50}
+#mc{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.22;pointer-events:none;display:none}
+#mc.on{display:block}
+.wrap{max-width:940px;margin:0 auto;position:relative;z-index:1}
+.win{background:var(--panel);border:1px solid var(--dim);box-shadow:0 0 26px rgba(0,0,0,.75)}
+.bar,.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--alt);font-size:.8rem}
+.bar{border-bottom:1px solid var(--dim)}.foot{border-top:1px solid var(--dim);color:var(--mut)}
+.foot strong{color:var(--acc)}.wleft{display:flex;align-items:center;gap:10px;color:var(--acc);text-shadow:var(--glow)}
+.dots{display:inline-flex;gap:6px}.d{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dr{background:#ff5f56}.da{background:#ffbd2e}.dg{background:#27c93f}
+.ctrls,.qcmd,.fbtns,.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mbtn,.chip,.fbtn,.ibtn{background:transparent;color:var(--mut);border:1px solid var(--dim);font:inherit;font-size:.75rem;padding:3px 8px;cursor:pointer}
+.mbtn:hover,.mbtn.on,.chip:hover,.ibtn:hover{color:var(--acc);border-color:var(--acc);background:var(--soft)}
+.ibtn{color:var(--acc);padding:5px 10px;align-self:flex-start}
+.hero{padding:18px 16px 14px;border-bottom:1px dashed var(--dim)}
+.awrap{overflow-x:auto}.ascii{color:var(--acc);text-shadow:var(--glow);font-size:clamp(.44rem,1.9vw,.86rem);line-height:1.08;white-space:pre;font-weight:bold}
+.tagl{margin-top:10px;font-size:.9rem}.brand{color:var(--acc);font-weight:bold;text-shadow:var(--glow)}
+.sub{color:var(--mut);display:block;font-size:.8rem;margin-top:2px}
+.cmds{padding:14px 16px;background:var(--bg);border-bottom:1px solid var(--dim)}
+.cform{display:flex;align-items:center;gap:8px;border:1px solid var(--dim);background:var(--panel);padding:7px 10px}
+.cform:focus-within{border-color:var(--acc);box-shadow:var(--glow)}
+.plbl{color:var(--acc);font-weight:bold;font-size:.84rem;white-space:nowrap}
+.cin{flex:1;min-width:60px;background:transparent;border:none;outline:none;color:var(--txt);font:inherit;font-size:.88rem;caret-color:var(--acc)}
+.cin::placeholder{color:var(--mut);opacity:.8}
+.run{background:var(--soft);color:var(--acc);border:1px solid var(--dim);font:inherit;font-size:.76rem;padding:4px 10px;cursor:pointer}
+.run:hover,.fbtn.on,.tab.on{background:var(--acc);color:var(--bg);font-weight:bold;border-color:var(--acc)}
+.qcmd{margin-top:8px;font-size:.75rem;color:var(--mut)}
+.cout{margin-top:10px;max-height:200px;overflow-y:auto;font-size:.82rem;border-left:2px solid var(--dim);padding-left:10px;display:none}
+.cout.on{display:block}.ol{margin-bottom:4px;white-space:pre-wrap;word-break:break-word}
+.oc{color:var(--acc);font-weight:bold}.ow{color:var(--warn)}.oe{color:var(--err)}.om{color:var(--mut)}
+.tabs{display:flex;flex-wrap:wrap;background:var(--alt);border-bottom:1px solid var(--dim)}
+.tab{flex:1 1 120px;background:transparent;color:var(--mut);border:none;border-right:1px solid var(--dim);font:inherit;font-size:.83rem;font-weight:bold;padding:11px 10px;cursor:pointer}
+.tab:last-child{border-right:none}.tab:hover:not(.on){color:var(--acc);background:var(--soft)}
+.body{padding:20px 16px;min-height:320px}.pan{display:none}.pan.on{display:block}
+h2{color:var(--acc);font-size:1rem;margin-bottom:12px;padding-bottom:5px;border-bottom:1px dashed var(--dim);text-shadow:var(--glow)}
+p{margin-bottom:11px;font-size:.9rem}
+.agrid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-bottom:16px}
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.box,.card{background:var(--alt);border:1px solid var(--dim);padding:13px}
+.card{display:flex;flex-direction:column;justify-content:space-between;gap:10px}.card:hover{border-color:var(--acc)}
+.btitle{color:var(--acc);font-size:.8rem;font-weight:bold;margin-bottom:8px}
+.kv{list-style:none;font-size:.84rem}.kv li{padding:4px 0;border-bottom:1px dotted rgba(255,255,255,.08);display:flex;justify-content:space-between;gap:8px}
+.kv li:last-child{border-bottom:none}.kk{color:var(--mut)}.kvv{text-align:right}
+.sk{margin-bottom:9px;font-size:.81rem}.sk:last-child{margin-bottom:0}
+.st{display:flex;justify-content:space-between;margin-bottom:3px}
+.tr{height:8px;border:1px solid var(--dim);background:var(--bg)}.fl{height:100%;background:var(--acc);box-shadow:var(--glow)}
+.rule{border-left:3px solid var(--warn);background:rgba(255,176,0,.06);padding:10px 12px;font-size:.84rem}
+.rule strong{color:var(--warn)}
+.ptop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pname{color:var(--acc);font-weight:bold;font-size:.95rem;text-shadow:var(--glow)}
+.bdg{font-size:.68rem;padding:2px 6px;border:1px solid var(--dim);color:var(--acc);white-space:nowrap}
+.bdg.c{color:var(--warn);border-color:var(--warn)}.bdg.p{color:var(--mut)}
+.pdesc{font-size:.84rem;margin:6px 0}.tg{font-size:.71rem;color:var(--mut);border:1px solid var(--dim);padding:1px 6px}
+.pd{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--dim);font-size:.8rem;color:var(--mut)}
+.pd.on{display:block}.pd strong{color:var(--txt)}
+.fbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.cnt{font-size:.76rem;color:var(--mut)}
+.log{background:var(--alt);border:1px solid var(--dim);border-left:3px solid var(--acc);padding:12px;margin-bottom:11px}
+.log.ip{border-left-color:var(--warn)}
+.lmeta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:.75rem;color:var(--mut);margin-bottom:5px}
+.lid{color:var(--acc);font-weight:bold}.lt{font-size:.92rem;font-weight:bold;margin-bottom:5px}.lb{font-size:.84rem;margin:0}
+.lb strong{color:var(--acc)}.blink{animation:bl 1s steps(1,end) infinite}@keyframes bl{0%,50%{opacity:1}51%,100%{opacity:0}}
+@media(max-width:720px){.agrid,.pgrid{grid-template-columns:1fr}.tab{border-right:none;border-bottom:1px solid var(--dim);font-size:.76rem}.plbl{font-size:.76rem}.kv li{flex-direction:column;gap:2px}.kvv{text-align:left}}
+</style>
+</head>
+<body class="crt">
+<canvas id="mc" aria-hidden="true"></canvas>
+<div class="wrap"><div class="win">
+<div class="bar">
+<div class="wleft"><span class="dots"><span class="d dr"></span><span class="d da"></span><span class="d dg"></span></span><span>aniket@aegis: ~/portfolio</span></div>
+<div class="ctrls">
+<button type="button" class="mbtn" id="bFx">FX: OFF</button>
+<button type="button" class="mbtn on" id="bCrt">CRT: ON</button>
+<button type="button" class="mbtn" id="bTh">THEME: GREEN</button>
+</div>
+</div>
+<header class="hero">
+<div class="awrap"><pre class="ascii" aria-label="ANIKET">    _     _   _   ___  _  __   _____   _____ 
+   / \    | \ | | |_ _| | |/ / | ____| |_   _|
+  / _ \   |  \| |  | |  | ' /  |  _|     | |  
+ / ___ \  | |\  |  | |  | . \  | |___    | |  
+/_/   \_\ |_| \_| |___| |_|\_\ |_____|   |_|  </pre></div>
+<p class="tagl"><span class="brand">AEGIS //</span> The shield that thinks ahead.<span class="blink">_</span><span class="sub">AI Security Learner • Builder • Public Mission Log — India</span></p>
+</header>
+<section class="cmds">
+<form class="cform" id="cf" autocomplete="off">
+<label class="plbl" for="ci">aniket@aegis:~$</label>
+<input id="ci" class="cin" type="text" placeholder="type 'help' + Enter (press / to focus)" spellcheck="false" />
+<button type="submit" class="run">RUN</button>
+</form>
+<div class="qcmd"><span>TRY:</span>
+<button type="button" class="chip" data-c="help">help</button>
+<button type="button" class="chip" data-c="ls">ls</button>
+<button type="button" class="chip" data-c="whoami">whoami</button>
+<button type="button" class="chip" data-c="cat aegis.txt">cat aegis.txt</button>
+<button type="button" class="chip" data-c="logs">logs</button>
+<button type="button" class="chip" data-c="matrix">matrix</button>
+<button type="button" class="chip" data-c="theme amber">theme amber</button>
+<button type="button" class="chip" data-c="clear">clear</button>
+</div>
+<div class="cout" id="co" aria-live="polite"></div>
+</section>
+<nav class="tabs" role="tablist">
+<button type="button" class="tab on" data-t="about">[ 01 ABOUT ]</button>
+<button type="button" class="tab" data-t="projects">[ 02 PROJECTS ]</button>
+<button type="button" class="tab" data-t="logs">[ 03 MISSION_LOG ]</button>
+</nav>
+<main class="body">
+<!-- EDIT HERE: About section -->
+<section id="p-about" class="pan on">
+<h2>// 01_ABOUT.MD</h2>
+<p>Welcome to my terminal. I started with zero coding background and am learning <strong>AI security (red-teaming)</strong>, <strong>Python</strong>, and <strong>defense-tech concepts</strong> in public—logging every real test, mistake, and fix along the way.</p>
+<div class="agrid">
+<div class="box"><div class="btitle">&gt; SYSTEM_PROFILE</div>
+<ul class="kv">
+<li><span class="kk">HANDLE</span><span class="kvv">aniket@aegis</span></li>
+<li><span class="kk">BASE</span><span class="kvv">India</span></li>
+<li><span class="kk">FLAGSHIP</span><span class="kvv">Aegis ("The shield that thinks ahead.")</span></li>
+<li><span class="kk">FOCUS</span><span class="kvv">AI Red-Teaming &amp; Python</span></li>
+<li><span class="kk">STATUS</span><span class="kvv">Active Learner // Shipping Publicly</span></li>
+<li><span class="kk">HOSTING</span><span class="kvv">GitHub Pages</span></li>
+</ul></div>
+<div class="box"><div class="btitle">&gt; SKILL_TRACKER</div>
+<div class="sk"><div class="st"><span>Live Terminal Site</span><span>ONLINE</span></div><div class="tr"><div class="fl" style="width:100%"></div></div></div>
+<div class="sk"><div class="st"><span>AI Trick-Testing Labs</span><span>STARTING</span></div><div class="tr"><div class="fl" style="width:20%"></div></div></div>
+<div class="sk"><div class="st"><span>Python Basics</span><span>IN QUEUE</span></div><div class="tr"><div class="fl" style="width:12%"></div></div></div>
+<div class="sk"><div class="st"><span>Defense Data Analysis</span><span>CONCEPT</span></div><div class="tr"><div class="fl" style="width:15%"></div></div></div>
+</div></div>
+<div class="rule"><strong>RULE_01 // ETHICAL SCOPE:</strong> Every AI test and security note uses authorized practice games, public datasets, or projects I own. Never test live systems without written permission.</div>
+</section>
+<!-- EDIT HERE: Projects section -->
+<section id="p-projects" class="pan">
+<h2>// 02_PROJECTS.DIR</h2>
+<p>Active concepts and upcoming builds. Tap <strong>[ INSPECT ]</strong> to expand details.</p>
+<div class="pgrid">
+<article class="card"><div><div class="ptop"><div class="pname">AEGIS</div><span class="bdg">ACTIVE</span></div>
+<p class="pdesc"><em>"The shield that thinks ahead."</em> Core AI brand exploring proactive safety and resilient decision support.</p>
+<div class="tags"><span class="tg">#ai-safety</span><span class="tg">#concept</span><span class="tg">#terminal</span></div>
+<div class="pd"><strong>Next step:</strong> Publish the first no-code prompt-defense test in Mission Log.</div></div>
+<button type="button" class="ibtn">[ INSPECT ]</button></article>
+<article class="card"><div><div class="ptop"><div class="pname">SOVREKON</div><span class="bdg c">CONCEPT</span></div>
+<p class="pdesc">Public-data defense concept covering spending analysis, engineering research, and equipment fault checks.</p>
+<div class="tags"><span class="tg">#public-data</span><span class="tg">#diagnostics</span><span class="tg">#strategy</span></div>
+<div class="pd"><strong>Scope:</strong> Non-classified public budget PDFs and general machinery manuals only.</div></div>
+<button type="button" class="ibtn">[ INSPECT ]</button></article>
+<article class="card"><div><div class="ptop"><div class="pname">AGENT_BREAKER_LOG</div><span class="bdg">TRAINING</span></div>
+<p class="pdesc">Field notes from legal AI red-teaming challenges (Lakera Gandalf: Agent Breaker)—how prompts fail and how to fix them.</p>
+<div class="tags"><span class="tg">#red-team</span><span class="tg">#prompt-security</span></div>
+<div class="pd"><strong>Format:</strong> (1) Secret to protect, (2) trick tested, (3) defense rule that blocks it.</div></div>
+<button type="button" class="ibtn">[ INSPECT ]</button></article>
+<article class="card"><div><div class="ptop"><div class="pname">BUDGET_SCAN v0.1</div><span class="bdg p">PLANNED</span></div>
+<p class="pdesc">First Python script: reads a small public CSV of spending numbers and prints percentage changes.</p>
+<div class="tags"><span class="tg">#python</span><span class="tg">#csv</span><span class="tg">#first-code</span></div>
+<div class="pd"><strong>Prerequisite:</strong> Complete browser Python basics before shipping v0.1.</div></div>
+<button type="button" class="ibtn">[ INSPECT ]</button></article>
+</div></section>
+<!-- EDIT HERE: Mission Log entries -->
+<section id="p-logs" class="pan">
+<h2>// 03_MISSION_LOG.TXT</h2>
+<div class="fbar"><div class="fbtns">
+<button type="button" class="fbtn on" data-f="ALL">ALL</button>
+<button type="button" class="fbtn" data-f="BUILD_LOG">BUILD_LOG</button>
+<button type="button" class="fbtn" data-f="AI_BREAK">AI_BREAK</button>
+<button type="button" class="fbtn" data-f="DEFENSE_NOTE">DEFENSE_NOTE</button>
+</div><div class="cnt" id="lcnt">SHOWING 3 / 3 ENTRIES</div></div>
+<article class="log" data-cat="BUILD_LOG"><div class="lmeta"><span class="lid">[LOG_001] BUILD_LOG</span><span>2026-12-19 • DONE</span></div>
+<div class="lt">Initialized terminal portfolio on GitHub Pages</div>
+<p class="lb"><strong>What happened:</strong> Deployed single-file terminal site with command bar, tabs, theme switcher, and zero paid hosting.</p></article>
+<article class="log ip" data-cat="AI_BREAK"><div class="lmeta"><span class="lid">[LOG_002] AI_BREAK</span><span>UPCOMING • IN_PROGRESS</span></div>
+<div class="lt">First authorized prompt-injection run: Agent Breaker</div>
+<p class="lb"><strong>Target:</strong> Lakera Gandalf: Agent Breaker sandbox. <strong>Mission:</strong> Beat Level 1, log the trick used, and write one blocking rule.</p></article>
+<article class="log" data-cat="DEFENSE_NOTE"><div class="lmeta"><span class="lid">[LOG_003] DEFENSE_NOTE</span><span>2026-12-19 • LOCKED</span></div>
+<div class="lt">Locked naming direction: Aegis + Sovrekon</div>
+<p class="lb"><strong>Brand line:</strong> <em>"The shield that thinks ahead."</em> Scoped strictly to public budget datasets and general maintenance fault trees.</p></article>
+</section>
+</main>
+<footer class="foot">
+<span>STATUS: <strong>ONLINE</strong></span><span>HOST: <strong>GITHUB_PAGES</strong></span>
+<span>UPTIME: <strong id="up">00:00</strong></span><span>LAST_SYNC: <strong>2026-12-19</strong></span>
+</footer>
+</div></div>
+<script>
+(function(){
+var h=document.documentElement,b=document.body,tabs=document.querySelectorAll(".tab"),
+pans={about:document.getElementById("p-about"),projects:document.getElementById("p-projects"),logs:document.getElementById("p-logs")},
+cf=document.getElementById("cf"),ci=document.getElementById("ci"),co=document.getElementById("co"),
+bFx=document.getElementById("bFx"),bCrt=document.getElementById("bCrt"),bTh=document.getElementById("bTh"),
+themes=["green","amber","cyan"],hist=[],hi=-1,sec=0,up=document.getElementById("up");
+function out(t,c){var d=document.createElement("div");d.className="ol"+(c?" "+c:"");d.textContent=t;co.appendChild(d);co.classList.add("on");co.scrollTop=co.scrollHeight}
+function sw(n){if(!pans[n])return;for(var i=0;i<tabs.length;i++)tabs[i].classList.toggle("on",tabs[i].getAttribute("data-t")===n);Object.keys(pans).forEach(function(k){pans[k].classList.toggle("on",k===n)})}
+for(var i=0;i<tabs.length;i++)tabs[i].addEventListener("click",function(){sw(this.getAttribute("data-t"))});
+function setTh(n){if(themes.indexOf(n)<0)return false;h.setAttribute("data-theme",n);bTh.textContent="THEME: "+n.toUpperCase();try{localStorage.setItem("aegis_th",n)}catch(e){}return true}
+try{var s=localStorage.getItem("aegis_th");if(s)setTh(s)}catch(e){}
+bTh.addEventListener("click",function(){var n=themes[(themes.indexOf(h.getAttribute("data-theme")||"green")+1)%3];setTh(n);out("Theme -> "+n.toUpperCase(),"om")});
+function togCrt(){var on=b.classList.toggle("crt");bCrt.classList.toggle("on",on);bCrt.textContent="CRT: "+(on?"ON":"OFF");return on}
+bCrt.addEventListener("click",togCrt);
+var cv=document.getElementById("mc"),cx=cv.getContext("2d"),tm=null,fx=false,dr=[],gl="01AEGIS#$%<>",fs=14;
+function rz(){cv.width=innerWidth;cv.height=innerHeight;dr=[];for(var c=0;c<Math.floor(cv.width/fs);c++)dr[c]=Math.floor(Math.random()*-20)}
+function drw(){cx.fillStyle="rgba(0,0,0,.08)";cx.fillRect(0,0,cv.width,cv.height);var t=h.getAttribute("data-theme");cx.fillStyle=t==="amber"?"#ffb000":t==="cyan"?"#00e5ff":"#00ff66";cx.font=fs+"px monospace";for(var j=0;j<dr.length;j++){cx.fillText(gl.charAt(Math.floor(Math.random()*gl.length)),j*fs,dr[j]*fs);if(dr[j]*fs>cv.height&&Math.random()>.975)dr[j]=0;dr[j]++}}
+function togFx(){fx=!fx;cv.classList.toggle("on",fx);bFx.classList.toggle("on",fx);bFx.textContent="FX: "+(fx?"ON":"OFF");if(fx){rz();tm=setInterval(drw,65)}else if(tm){clearInterval(tm);tm=null;cx.clearRect(0,0,cv.width,cv.height)}return fx}
+bFx.addEventListener("click",togFx);addEventListener("resize",function(){if(fx)rz()});
+function run(raw){var inp=raw.trim();if(!inp)return;hist.push(inp);hi=hist.length;out("aniket@aegis:~$ "+inp,"oc");var p=inp.split(/\s+/),cmd=p[0].toLowerCase(),arg=p.slice(1).join(" ");
+if(cmd==="help")out("about | projects | logs -> switch tabs\nwhoami | ls | status | date | echo <msg>\ncat aegis.txt | cat rules.txt\nmatrix | scanlines | theme [green|amber|cyan] | clear");
+else if(cmd==="about"||cmd==="projects"){sw(cmd);out("Opened tab: "+cmd.toUpperCase(),"om")}
+else if(cmd==="logs"||cmd==="mission"){sw("logs");out("Opened tab: MISSION_LOG","om")}
+else if(cmd==="whoami")out("aniket // AI security learner & builder // building Aegis (India).");
+else if(cmd==="ls")out("01_about.md  02_projects.dir/  03_mission_log.txt  aegis.txt  rules.txt");
+else if(cmd==="cat"){var f=arg.toLowerCase();if(f==="aegis.txt")out('AEGIS // "The shield that thinks ahead." Focus: AI safety & red-teaming labs.');else if(f==="rules.txt")out("RULE_01: Test ONLY authorized sandboxes, public data, or your own projects.","ow");else if(f==="mission.log"||f==="03_mission_log.txt"){sw("logs");out("Loaded MISSION_LOG.","om")}else if(f==="01_about.md"){sw("about");out("Loaded ABOUT.","om")}else if(f==="02_projects.dir"){sw("projects");out("Loaded PROJECTS.","om")}else out("cat: try 'cat aegis.txt' or 'ls'","oe")}
+else if(cmd==="status")out("HOST: GitHub Pages | FX: "+(fx?"ON":"OFF")+" | THEME: "+(h.getAttribute("data-theme")||"green").toUpperCase());
+else if(cmd==="matrix")out("Matrix FX: "+(togFx()?"ON":"OFF"),"om");
+else if(cmd==="scanlines")out("CRT: "+(togCrt()?"ON":"OFF"),"om");
+else if(cmd==="theme")out(setTh(arg.toLowerCase())?"Theme updated: "+arg.toUpperCase():"Use: theme green | amber | cyan",arg&&themes.indexOf(arg.toLowerCase())>-1?"om":"oe");
+else if(cmd==="date")out(new Date().toString(),"om");
+else if(cmd==="echo")out(arg);
+else if(cmd==="clear"){co.innerHTML="";co.classList.remove("on")}
+else if(cmd==="sudo")out("Permission denied: real hackers ask for authorization first.","ow");
+else out("Unknown command: '"+cmd+"'. Try 'help'.","oe")}
+cf.addEventListener("submit",function(e){e.preventDefault();run(ci.value);ci.value=""});
+ci.addEventListener("keydown",function(e){if(e.key==="ArrowUp"&&hist.length){e.preventDefault();hi=Math.max(0,hi-1);ci.value=hist[hi]}else if(e.key==="ArrowDown"&&hist.length){e.preventDefault();hi=Math.min(hist.length,hi+1);ci.value=hi===hist.length?"":hist[hi]}});
+var ch=document.querySelectorAll(".chip");for(var q=0;q<ch.length;q++)ch[q].addEventListener("click",function(){run(this.getAttribute("data-c"))});
+document.addEventListener("keydown",function(e){if(e.key==="/"&&document.activeElement!==ci&&e.target.tagName!=="INPUT"){e.preventDefault();ci.focus()}});
+var ib=document.querySelectorAll(".ibtn");for(var x=0;x<ib.length;x++)ib[x].addEventListener("click",function(){var d=this.parentNode.querySelector(".pd");if(d)this.textContent=d.classList.toggle("on")?"[ HIDE ]":"[ INSPECT ]"});
+var fb=document.querySelectorAll(".fbtn"),le=document.querySelectorAll(".log"),lc=document.getElementById("lcnt");
+for(var g=0;g<fb.length;g++)fb[g].addEventListener("click",function(){var f=this.getAttribute("data-f"),v=0;for(var k=0;k<fb.length;k++)fb[k].classList.remove("on");this.classList.add("on");for(var n=0;n<le.length;n++){var ok=f==="ALL"||le[n].getAttribute("data-cat")===f;le[n].style.display=ok?"block":"none";if(ok)v++}lc.textContent="SHOWING "+v+" / "+le.length+" ENTRIES"});
+setInterval(function(){sec++;var m=Math.floor(sec/60),s=sec%60;up.textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s},1000);
+})();
+</script>
+</body>
+</html>
