@@ -25,7 +25,7 @@ body.crt::after{content:"";position:fixed;inset:0;pointer-events:none;background
 .mbtn:hover,.mbtn.on,.chip:hover,.ibtn:hover{color:var(--acc);border-color:var(--acc);background:var(--soft)}
 .ibtn{color:var(--acc);padding:5px 10px;align-self:flex-start}
 .hero{padding:18px 16px 14px;border-bottom:1px dashed var(--dim)}
-.awrap{overflow-x:auto}.ascii{color:var(--acc);text-shadow:var(--glow);font-size:clamp(.44rem,1.9vw,.86rem);line-height:1.08;white-space:pre;font-weight:bold}
+.awrap{overflow-x:auto;overflow-y:hidden}.ascii{color:var(--acc);text-shadow:var(--glow);font-size:clamp(.44rem,1.9vw,.86rem);line-height:1.15;white-space:pre;font-weight:bold}
 .tagl{margin-top:10px;font-size:.9rem}.brand{color:var(--acc);font-weight:bold;text-shadow:var(--glow)}
 .sub{color:var(--mut);display:block;font-size:.8rem;margin-top:2px}
 .cmds{padding:14px 16px;background:var(--bg);border-bottom:1px solid var(--dim)}
@@ -97,7 +97,7 @@ p{margin-bottom:11px;font-size:.9rem}
 <section class="cmds">
 <form class="cform" id="cf" autocomplete="off">
 <label class="plbl" for="ci">aniket@aegis:~$</label>
-<input id="ci" class="cin" type="text" placeholder="type 'help' + Enter (press / to focus)" spellcheck="false" />
+<input id="ci" class="cin" type="text" placeholder="type 'help' + Enter" spellcheck="false" />
 <button type="submit" class="run">RUN</button>
 </form>
 <div class="qcmd"><span>TRY:</span>
@@ -115,7 +115,7 @@ p{margin-bottom:11px;font-size:.9rem}
 <nav class="tabs" role="tablist">
 <button type="button" class="tab on" data-t="about">[ 01 ABOUT ]</button>
 <button type="button" class="tab" data-t="projects">[ 02 PROJECTS ]</button>
-<button type="button" class="tab" data-t="logs">[ 03 MISSION_LOG ]</button>
+<button type="button" class="tab" data-t="logs">[ 03 LOGS ]</button>
 </nav>
 <main class="body">
 <!-- EDIT HERE: About section -->
